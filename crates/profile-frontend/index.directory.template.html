@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script type="application/json" id="profile-config">__CONFIG__</script>
+  <script>window.__PROFILE_BASE__=__BASE_JSON__;</script>
+  <script type="module" src="__BASE__js/midnight-profile.js"></script>
+  <link data-trunk rel="rust" href="Cargo.toml" data-wasm-opt="0" data-wasm-bindgen-target="web" />
+  <link data-trunk rel="css" href="public/style.css" />
+  <link data-trunk rel="copy-dir" href="public/js" />
+  <link data-trunk rel="copy-dir" href="public/zk" />
+  <link data-trunk rel="copy-file" href="public/config.json" />
+  <link data-trunk rel="copy-file" href="public/.nojekyll" data-target-path="/" />
+</head>
+<body class="min-h-dvh bg-page font-sans text-ink antialiased">
+  <div id="app"></div>
+</body>
+</html>

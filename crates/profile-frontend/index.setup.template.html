@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup · Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="__BASE__style.css">
+  <script type="application/json" id="profile-config">__CONFIG__</script>
+  <script type="application/json" id="profile-setup-wizard-labels">__BOOT_LABELS__</script>
+  <script>window.__PROFILE_BASE__=__BASE_JSON__;</script>
+  <script type="module" src="__BASE__js/midnight-profile.js"></script>
+  <script type="module">
+    const base = typeof window.__PROFILE_BASE__ === 'string' && window.__PROFILE_BASE__
+      ? (window.__PROFILE_BASE__.endsWith('/') ? window.__PROFILE_BASE__ : `${window.__PROFILE_BASE__}/`)
+      : '/';
+    const home = base;
+    const path = location.pathname.endsWith('/') ? location.pathname : `${location.pathname}/`;
+    if (path !== home && location.pathname !== home.replace(/\/$/, '')) {
+      location.replace(home);
+    } else {
+      await import(`${base}js/profile-setup-wizard.js`);
+    }
+  </script>
+</head>
+<body class="min-h-dvh bg-page font-sans text-ink antialiased">
+  <div id="profile-setup-wizard"></div>
+</body>
+</html>

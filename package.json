@@ -1,0 +1,37 @@
+{
+  "name": "midnight-profile",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/bridge"
+  ],
+  "scripts": {
+    "compact": "compact compile --skip-zk contracts/directory.compact contracts/managed/directory",
+    "compact:zk": "compact compile contracts/directory.compact contracts/managed/directory",
+    "bridge": "npm run bridge -w @midnight-profile/bridge",
+    "build": "npm run bridge && npm run css",
+    "build:pages": "bash scripts/build-pages.sh",
+    "serve:pages": "bash scripts/serve-pages.sh",
+    "serve:setup": "PROFILE_CONTRACT= npm run build:pages && PROFILE_CONTRACT= npm run serve:pages",
+    "setup-wizard": "bash scripts/build-setup-wizard.sh",
+    "css": "mkdir -p crates/profile-frontend/public && tailwindcss -i crates/profile-frontend/css/app.css -o crates/profile-frontend/public/style.css",
+    "css:watch": "mkdir -p crates/profile-frontend/public && tailwindcss -i crates/profile-frontend/css/app.css -o crates/profile-frontend/public/style.css --watch",
+    "test": "npm run test -w @midnight-profile/bridge",
+    "typecheck": "npm run typecheck -w @midnight-profile/bridge",
+    "test:e2e": "playwright test",
+    "test:e2e:setup": "PROFILE_CONTRACT= npm run build:pages && PROFILE_CONTRACT= playwright test e2e/setup-wizard.spec.ts",
+    "test:e2e:install": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/cli": "^4.1.12",
+    "tailwindcss": "^4.1.12",
+    "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "@midnight-ntwrk/onchain-runtime-v3": "3.1.0"
+  }
+}

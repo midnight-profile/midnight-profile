@@ -1,0 +1,14 @@
+[build]
+dist = "../../dist"
+public_url = "/"
+# Chrome ignores integrity on wasm preload (as=fetch); avoid the console warning.
+# https://crbug.com/981419
+no_sri = true
+
+[watch]
+watch = ["src", "public", "index.html", "css"]
+ignore = ["public/js", "public/zk", "public/style.css"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 4173

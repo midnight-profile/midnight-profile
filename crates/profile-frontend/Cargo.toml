@@ -1,0 +1,38 @@
+[package]
+name = "profile-frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Midnight profile directory UI (Leptos CSR) and static Pages assets"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+wasm-bindgen = "=0.2.127"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+serde-wasm-bindgen = "0.6"
+console_error_panic_hook = "0.1"
+gloo-timers = { version = "0.3", features = ["futures"] }
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "HtmlInputElement",
+    "HtmlTextAreaElement",
+    "History",
+    "Location",
+    "Navigator",
+    "Clipboard",
+    "PopStateEvent",
+    "Url",
+    "console",
+]

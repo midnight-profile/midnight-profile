@@ -1,0 +1,123 @@
+pragma language_version >= 0.23;
+
+import CompactStandardLibrary;
+
+// Public directory of people. A wallet may create many profiles.
+// Each profile's owner field is a per-handle commitment, so the
+// public ledger cannot group two profiles to the same wallet.
+// Handle bytes are the UTF-8 name, zero-padded to 32.
+//
+// Transfer is two-step: the owner offers a receive code (tag), then
+// the recipient accepts by proving cardOf(secret, thisHandle) matches.
+
+export struct Record {
+  owner: Bytes<32>;
+  handle: Bytes<32>;
+  name: Opaque<"string">;
+  bio: Opaque<"string">;
+  picture: Opaque<"string">;
+  links: Opaque<"string">;
+}
+
+export ledger records: Map<Bytes<32>, Record>;
+export ledger offers: Map<Bytes<32>, Bytes<32>>;
+
+witness ownerSecret(): Bytes<32>;
+
+export pure circuit identityOf(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([
+    pad(32, "midnight-profile:id:"),
+    sk
+  ]);
+}
+
+export pure circuit cardOf(sk: Bytes<32>, handle: Bytes<32>): Bytes<32> {
+  const inner = persistentHash<Vector<2, Bytes<32>>>([sk, handle]);
+  return persistentHash<Vector<2, Bytes<32>>>([
+    pad(32, "midnight-profile:card:"),
+    inner
+  ]);
+}
+
+circuit card(handle: Bytes<32>): Bytes<32> {
+  return disclose(cardOf(ownerSecret(), handle));
+}
+
+export circuit register(
+  handle: Bytes<32>,
+  name: Opaque<"string">,
+  bio: Opaque<"string">,
+  picture: Opaque<"string">,
+  links: Opaque<"string">
+): [] {
+  const key = disclose(handle);
+  assert(slice<1>(key, 0) != pad(1, ""), "Handle is empty");
+  assert(!records.member(key), "Handle is taken");
+  records.insert(key, Record {
+    owner: card(key),
+    handle: key,
+    name: disclose(name),
+    bio: disclose(bio),
+    picture: disclose(picture),
+    links: disclose(links)
+  });
+}
+
+export circuit update(
+  handle: Bytes<32>,
+  name: Opaque<"string">,
+  bio: Opaque<"string">,
+  picture: Opaque<"string">,
+  links: Opaque<"string">
+): [] {
+  const key = disclose(handle);
+  assert(records.member(key), "No such handle");
+  const rec = records.lookup(key);
+  assert(rec.owner == card(key), "Not the owner");
+  records.insert(key, Record {
+    owner: rec.owner,
+    handle: rec.handle,
+    name: disclose(name),
+    bio: disclose(bio),
+    picture: disclose(picture),
+    links: disclose(links)
+  });
+}
+
+export circuit offerTransfer(handle: Bytes<32>, newOwner: Bytes<32>): [] {
+  const key = disclose(handle);
+  assert(records.member(key), "No such handle");
+  const rec = records.lookup(key);
+  assert(rec.owner == card(key), "Not the owner");
+  const next = disclose(newOwner);
+  assert(next != pad(32, ""), "Owner is empty");
+  assert(next != rec.owner, "Already the owner");
+  offers.insert(key, next);
+}
+
+export circuit cancelOffer(handle: Bytes<32>): [] {
+  const key = disclose(handle);
+  assert(records.member(key), "No such handle");
+  const rec = records.lookup(key);
+  assert(rec.owner == card(key), "Not the owner");
+  assert(offers.member(key), "No offer");
+  offers.remove(key);
+}
+
+export circuit acceptTransfer(handle: Bytes<32>): [] {
+  const key = disclose(handle);
+  assert(records.member(key), "No such handle");
+  assert(offers.member(key), "No offer");
+  const pending = offers.lookup(key);
+  assert(pending == card(key), "Not the recipient");
+  const rec = records.lookup(key);
+  records.insert(key, Record {
+    owner: pending,
+    handle: rec.handle,
+    name: rec.name,
+    bio: rec.bio,
+    picture: rec.picture,
+    links: rec.links
+  });
+  offers.remove(key);
+}
