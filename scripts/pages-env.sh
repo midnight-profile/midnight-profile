@@ -7,7 +7,8 @@ case "$PUBLIC_PATH" in
   *) PUBLIC_PATH="${PUBLIC_PATH}/" ;;
 esac
 
-# Used when PROFILE_CONTRACT is unset. Empty PROFILE_CONTRACT= → setup mode.
+# Unset PROFILE_CONTRACT → DEFAULT_CONTRACT (directory mode).
+# Explicit empty (PROFILE_CONTRACT=) → setup mode. Do not export empty in CI.
 DEFAULT_CONTRACT='e89a0376f1aef52b34ab9ab8925adc934357b1f837d42b8c8a03c061fb647ede'
 if [[ -v PROFILE_CONTRACT ]]; then
   CONTRACT="${PROFILE_CONTRACT}"

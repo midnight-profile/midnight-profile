@@ -42,11 +42,21 @@ jobs:
         run: npm ci
 
       - name: Build static site
-        run: npm run build:pages
+        # Do not export empty PROFILE_CONTRACT — Actions sets missing vars to "",
+        # which would force setup mode. Unset → DEFAULT_CONTRACT in pages-env.sh.
+        # Set repo variable PROFILE_CONTRACT to override, or leave unset for default.
+        # Explicit empty is only for local setup: PROFILE_CONTRACT= npm run build:pages
+        run: |
+          set -euo pipefail
+          if [ -n "${{ vars.PROFILE_CONTRACT }}" ]; then
+            export PROFILE_CONTRACT="${{ vars.PROFILE_CONTRACT }}"
+          fi
+          if [ -n "${{ vars.PROFILE_PUBLIC_PATH }}" ]; then
+            export PROFILE_PUBLIC_PATH="${{ vars.PROFILE_PUBLIC_PATH }}"
+          fi
+          npm run build:pages
         env:
           NO_COLOR: "false"
-          PROFILE_PUBLIC_PATH: ${{ vars.PROFILE_PUBLIC_PATH }}
-          PROFILE_CONTRACT: ${{ vars.PROFILE_CONTRACT }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
