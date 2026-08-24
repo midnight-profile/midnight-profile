@@ -71,7 +71,7 @@ pub fn App() -> impl IntoView {
     });
 
     view! {
-        <header class="flex w-full items-center justify-between gap-4 px-10 pt-5 md:px-24 md:pt-7">
+        <header class="flex w-full flex-wrap items-center justify-between gap-2 px-4 pt-5 md:gap-4 md:px-24 md:pt-7">
             <a
                 href=bridge::href("")
                 class="text-lg font-semibold tracking-tight text-ink no-underline"
@@ -79,7 +79,7 @@ pub fn App() -> impl IntoView {
             >
                 "Profile"
             </a>
-            <div class="flex items-center gap-3">
+            <div class="flex min-w-0 flex-wrap items-center justify-end gap-2">
                 <PhraseButton
                     label=label_signal("Add")
                     compact=true
@@ -89,7 +89,7 @@ pub fn App() -> impl IntoView {
                 <WalletButton connected busy error people/>
             </div>
         </header>
-        <p class="w-full px-10 pt-3 text-sm text-ink md:px-24" hidden=move || error.with(String::is_empty)>
+        <p class="w-full px-4 pt-3 text-sm text-ink md:px-24" hidden=move || error.with(String::is_empty)>
             {error}
         </p>
         {move || match page.get() {
@@ -168,7 +168,7 @@ fn Home(
     ready: RwSignal<bool>,
 ) -> impl IntoView {
     view! {
-        <main class="mx-auto w-full max-w-3xl px-10 pb-24 pt-10 md:px-24 md:pt-14">
+        <main class="mx-auto w-full max-w-3xl px-4 pb-24 pt-10 md:px-24 md:pt-14">
             <Show
                 when=move || ready.get()
                 fallback=|| view! { <p class="text-sm text-mute">"Loading profiles…"</p> }
